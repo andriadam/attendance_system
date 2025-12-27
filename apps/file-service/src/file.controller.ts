@@ -6,78 +6,76 @@ import {
   Param,
   UseInterceptors,
   UploadedFile,
-  UploadedFiles,
   HttpCode,
   HttpStatus,
   Res,
   BadRequestException,
 } from '@nestjs/common';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiResponse, ApiConsumes } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { Response } from 'express';
 import { FileService } from './file.service';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
 
-@ApiTags('files')
 @Controller('files')
 export class FileController {
   constructor(private readonly fileService: FileService) {}
 
   @Post('upload')
-  @ApiOperation({ summary: 'Upload single file' })
-  @ApiConsumes('multipart/form-data')
-  @ApiResponse({ status: 201, description: 'File uploaded successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request' })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (req, file, callback) => {
+          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+          const ext = extname(file.originalname);
+          const filename = `attendance-${uniqueSuffix}${ext}`;
+          console.log('💾 Saving file as:', filename);
+          callback(null, filename);
+        },
+      }),
+      fileFilter: (req, file, callback) => {
+        console.log('🔍 File filter check:', file.mimetype);
+        if (!file.mimetype.match(/\/(jpg|jpeg|png|gif)$/)) {
+          console.error('❌ Invalid file type:', file.mimetype);
+          return callback(new Error('Only image files are allowed!'), false);
+        }
+        console.log('✅ File type accepted');
+        callback(null, true);
+      },
+      limits: {
+        fileSize: 5 * 1024 * 1024, // 5MB
+      },
+    }),
+  )
   async uploadFile(@UploadedFile() file: Express.Multer.File) {
-    try {
-      return await this.fileService.uploadFile(file);
-    } catch (error) {
-      throw new BadRequestException(error.message);
-    }
-  }
+    console.log('📥 Upload endpoint hit');
+    console.log('File received:', file);
 
-  @Post('upload-multiple')
-  @ApiOperation({ summary: 'Upload multiple files' })
-  @ApiConsumes('multipart/form-data')
-  @ApiResponse({ status: 201, description: 'Files uploaded successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request' })
-  @UseInterceptors(FilesInterceptor('files', 10))
-  async uploadMultipleFiles(@UploadedFiles() files: Express.Multer.File[]) {
+    if (!file) {
+      console.error('❌ No file in request');
+      throw new BadRequestException('No file provided');
+    }
+
     try {
-      return await this.fileService.uploadMultipleFiles(files);
+      const result = await this.fileService.uploadFile(file);
+      console.log('✅ Upload successful:', result);
+      return result;
     } catch (error) {
+      console.error('❌ Upload error:', error);
       throw new BadRequestException(error.message);
     }
   }
 
   @Get(':filename')
-  @ApiOperation({ summary: 'Get file by filename' })
-  @ApiResponse({ status: 200, description: 'Return file' })
-  @ApiResponse({ status: 404, description: 'File not found' })
   async getFile(@Param('filename') filename: string, @Res() res: Response) {
+    console.log('📂 File request:', filename);
     const filePath = await this.fileService.getFile(filename);
     return res.sendFile(filePath);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'List all files' })
-  @ApiResponse({ status: 200, description: 'Return list of files' })
-  async listFiles() {
-    const files = await this.fileService.listFiles();
-    return {
-      files: files.map((filename) => ({
-        filename,
-        url: this.fileService.getFileUrl(filename),
-      })),
-      total: files.length,
-    };
-  }
-
   @Delete(':filename')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete file' })
-  @ApiResponse({ status: 204, description: 'File deleted successfully' })
-  @ApiResponse({ status: 404, description: 'File not found' })
   async deleteFile(@Param('filename') filename: string) {
     return this.fileService.deleteFile(filename);
   }

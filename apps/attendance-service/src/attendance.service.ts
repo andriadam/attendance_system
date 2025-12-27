@@ -19,7 +19,7 @@ export class AttendanceService {
     private attendanceRepository: Repository<Attendance>,
     @InjectRepository(Employee)
     private employeeRepository: Repository<Employee>,
-  ) {}
+  ) { }
 
   async checkIn(checkInDto: CheckInDto): Promise<Attendance> {
     // Verify employee exists
@@ -108,19 +108,29 @@ export class AttendanceService {
     }
 
     if (startDate && endDate) {
+      let start = startOfDay(startDate);
+      let end = endOfDay(endDate);
+
+      if (start.getTime() > end.getTime()) {
+        [start, end] = [end, start];
+      }
+
       queryBuilder.andWhere('attendance.date BETWEEN :startDate AND :endDate', {
-        startDate: new Date(startDate),
-        endDate: new Date(endDate),
+        startDate: start,
+        endDate: end,
       });
     } else if (startDate) {
+      const start = startOfDay(startDate);
       queryBuilder.andWhere('attendance.date >= :startDate', {
-        startDate: new Date(startDate),
+        startDate: start,
       });
     } else if (endDate) {
+      const end = endOfDay(endDate);
       queryBuilder.andWhere('attendance.date <= :endDate', {
-        endDate: new Date(endDate),
+        endDate: end,
       });
     }
+
 
     if (status) {
       queryBuilder.andWhere('attendance.status = :status', { status });
@@ -213,4 +223,15 @@ export class AttendanceService {
       stats,
     };
   }
+}
+
+function startOfDay(dateLike: string | Date) {
+  const d = new Date(dateLike);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+function endOfDay(dateLike: string | Date) {
+  const d = new Date(dateLike);
+  d.setHours(23, 59, 59, 999);
+  return d;
 }

@@ -14,27 +14,41 @@ const existsAsync = promisify(fs.exists);
 @Injectable()
 export class FileService {
   private uploadPath: string;
+  private baseUrl: string;
 
   constructor(private configService: ConfigService) {
-    this.uploadPath =
-      this.configService.get<string>('UPLOAD_PATH') || './uploads';
+    this.uploadPath = this.configService.get<string>('UPLOAD_PATH') || './uploads';
 
     // Ensure upload directory exists
     if (!fs.existsSync(this.uploadPath)) {
       fs.mkdirSync(this.uploadPath, { recursive: true });
+      console.log('📁 Created upload directory:', this.uploadPath);
     }
+
+    const port = this.configService.get<string>('FILE_SERVICE_PORT') || 3004;
+    this.baseUrl = `http://localhost:${port}`;
+
+    console.log('📁 File Service Configuration:');
+    console.log('  Upload Path:', this.uploadPath);
+    console.log('  Base URL:', this.baseUrl);
   }
 
   async uploadFile(file: Express.Multer.File): Promise<{ url: string; filename: string }> {
+    console.log('📤 Upload request received');
+    console.log('  File:', file);
+
     if (!file) {
+      console.error('❌ No file provided');
       throw new BadRequestException('No file provided');
     }
 
-    const baseUrl = this.configService.get<string>('FILE_SERVICE_URL') ||
-                    `http://localhost:${this.configService.get<string>('FILE_SERVICE_PORT') || 3004}`;
+    console.log('✅ File received:', file.filename);
+    console.log('  Original name:', file.originalname);
+    console.log('  Size:', file.size, 'bytes');
+    console.log('  Mimetype:', file.mimetype);
 
     return {
-      url: `${baseUrl}/uploads/${file.filename}`,
+      url: `${this.baseUrl}/files/${file.filename}`,
       filename: file.filename,
     };
   }
@@ -46,34 +60,26 @@ export class FileService {
       throw new BadRequestException('No files provided');
     }
 
-    return files.map((file) => {
-      const baseUrl = this.configService.get<string>('FILE_SERVICE_URL') ||
-                      `http://localhost:${this.configService.get<string>('FILE_SERVICE_PORT') || 3004}`;
-
-      return {
-        url: `${baseUrl}/uploads/${file.filename}`,
-        filename: file.filename,
-      };
-    });
+    return files.map((file) => ({
+      url: `${this.baseUrl}/files/${file.filename}`,
+      filename: file.filename,
+    }));
   }
 
   async deleteFile(filename: string): Promise<void> {
     const filePath = path.join(this.uploadPath, filename);
 
-    // Check if file exists
     const exists = await existsAsync(filePath);
     if (!exists) {
       throw new NotFoundException('File not found');
     }
 
-    // Delete file
     await unlinkAsync(filePath);
   }
 
   async getFile(filename: string): Promise<string> {
     const filePath = path.join(this.uploadPath, filename);
 
-    // Check if file exists
     const exists = await existsAsync(filePath);
     if (!exists) {
       throw new NotFoundException('File not found');
@@ -95,9 +101,6 @@ export class FileService {
   }
 
   getFileUrl(filename: string): string {
-    const baseUrl = this.configService.get<string>('FILE_SERVICE_URL') ||
-                    `http://localhost:${this.configService.get<string>('FILE_SERVICE_PORT') || 3004}`;
-
-    return `${baseUrl}/uploads/${filename}`;
+    return `${this.baseUrl}/files/${filename}`;
   }
 }
