@@ -20,7 +20,7 @@ import * as path from 'path';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
         // Debug: Log environment variables
-        console.log('🔍 Auth Service Environment Check:');
+        console.log('Auth Service Environment Check:');
         console.log('DB_HOST:', configService.get('DB_HOST'));
         console.log('DB_PORT:', configService.get('DB_PORT'));
         console.log('DB_USERNAME:', configService.get('DB_USERNAME'));
@@ -49,7 +49,7 @@ import * as path from 'path';
         const secret = configService.get('JWT_SECRET') || 'default-fallback-secret-change-in-production';
         const expiresIn = configService.get('JWT_EXPIRES_IN') || '60m';
 
-        console.log('🔑 JWT Configuration:');
+        console.log('JWT Configuration:');
         console.log('Secret:', secret ? '***SET***' : 'NOT SET');
         console.log('ExpiresIn:', expiresIn);
 
@@ -66,4 +66,4 @@ import * as path from 'path';
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, LocalStrategy],
 })
-export class AuthModule {}
+export class AuthModule { }

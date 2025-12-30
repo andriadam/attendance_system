@@ -201,7 +201,7 @@ export const Dashboard: React.FC = () => {
 
                   {todayAttendance.status === 'late' && (
                     <div className="mt-2 p-2 bg-yellow-50 rounded text-sm text-yellow-800">
-                      ⚠️ Marked as Late
+                      Marked as Late
                     </div>
                   )}
                 </div>
@@ -220,19 +220,19 @@ export const Dashboard: React.FC = () => {
 
                 {status.action === 'check-out' && (
                   <Button
-                    onClick={handleCheckOut}
+                    onClick={() => navigate('/check-out')}
                     loading={loading}
                     variant="success"
                     className="w-full"
                   >
-                    ✅ Check Out Now
+                    Check Out Now
                   </Button>
                 )}
 
                 {status.action === 'none' && (
                   <div className="w-full p-3 bg-green-50 rounded-lg text-center">
                     <p className="text-green-800 font-medium">
-                      ✅ You're all done for today!
+                      You're all done for today!
                     </p>
                   </div>
                 )}

@@ -10,7 +10,7 @@ const fileApi = axios.create({
 
 export const fileService = {
   async uploadFile(file: File): Promise<{ url: string; filename: string }> {
-    console.log('📤 Uploading file directly to File Service');
+    console.log('Uploading file directly to File Service');
     console.log('File details:', {
       name: file.name,
       size: file.size,
@@ -29,10 +29,10 @@ export const fileService = {
     try {
       const response = await fileApi.post('/files/upload', formData);
 
-      console.log('✅ File uploaded successfully:', response.data);
+      console.log('File uploaded successfully:', response.data);
       return response.data;
     } catch (error: any) {
-      console.error('❌ File upload error:', error.response?.data || error.message);
+      console.error('File upload error:', error.response?.data || error.message);
       throw error;
     }
   },

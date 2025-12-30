@@ -19,7 +19,7 @@ import { extname } from 'path';
 
 @Controller('files')
 export class FileController {
-  constructor(private readonly fileService: FileService) {}
+  constructor(private readonly fileService: FileService) { }
 
   @Post('upload')
   @UseInterceptors(
@@ -30,17 +30,17 @@ export class FileController {
           const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
           const ext = extname(file.originalname);
           const filename = `attendance-${uniqueSuffix}${ext}`;
-          console.log('💾 Saving file as:', filename);
+          console.log('Saving file as:', filename);
           callback(null, filename);
         },
       }),
       fileFilter: (req, file, callback) => {
-        console.log('🔍 File filter check:', file.mimetype);
+        console.log('File filter check:', file.mimetype);
         if (!file.mimetype.match(/\/(jpg|jpeg|png|gif)$/)) {
-          console.error('❌ Invalid file type:', file.mimetype);
+          console.error('Invalid file type:', file.mimetype);
           return callback(new Error('Only image files are allowed!'), false);
         }
-        console.log('✅ File type accepted');
+        console.log('File type accepted');
         callback(null, true);
       },
       limits: {
@@ -49,27 +49,27 @@ export class FileController {
     }),
   )
   async uploadFile(@UploadedFile() file: Express.Multer.File) {
-    console.log('📥 Upload endpoint hit');
+    console.log('Upload endpoint hit');
     console.log('File received:', file);
 
     if (!file) {
-      console.error('❌ No file in request');
+      console.error('No file in request');
       throw new BadRequestException('No file provided');
     }
 
     try {
       const result = await this.fileService.uploadFile(file);
-      console.log('✅ Upload successful:', result);
+      console.log('Upload successful:', result);
       return result;
     } catch (error) {
-      console.error('❌ Upload error:', error);
+      console.error('Upload error:', error);
       throw new BadRequestException(error.message);
     }
   }
 
   @Get(':filename')
   async getFile(@Param('filename') filename: string, @Res() res: Response) {
-    console.log('📂 File request:', filename);
+    console.log('File request:', filename);
     const filePath = await this.fileService.getFile(filename);
     return res.sendFile(filePath);
   }

@@ -17,7 +17,7 @@ import * as path from 'path';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        console.log('🔍 Attendance Service Environment Check:');
+        console.log('Attendance Service Environment Check:');
         console.log('DB_HOST:', configService.get('DB_HOST'));
         console.log('DB_USERNAME:', configService.get('DB_USERNAME'));
 

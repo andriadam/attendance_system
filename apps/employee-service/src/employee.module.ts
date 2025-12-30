@@ -16,7 +16,7 @@ import * as path from 'path';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        console.log('🔍 Employee Service Environment Check:');
+        console.log('Employee Service Environment Check:');
         console.log('DB_HOST:', configService.get('DB_HOST'));
         console.log('DB_USERNAME:', configService.get('DB_USERNAME'));
 
@@ -39,4 +39,4 @@ import * as path from 'path';
   controllers: [EmployeeController],
   providers: [EmployeeService],
 })
-export class EmployeeModule {}
+export class EmployeeModule { }

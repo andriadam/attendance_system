@@ -12,7 +12,10 @@ export interface Attendance {
   checkInTime: string;
   checkOutTime?: string;
   photoUrl?: string;
+  checkOutPhotoUrl?: string;
   notes?: string;
+  checkInNotes?: string;
+  checkOutNotes?: string;
   status: AttendanceStatus;
   createdAt: string;
   updatedAt: string;
@@ -27,6 +30,7 @@ export interface CheckInDto {
 
 export interface CheckOutDto {
   notes?: string;
+  photoUrl?: string;
 }
 
 export interface AttendanceQuery {

@@ -4,4 +4,8 @@ export class CheckOutDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @IsString()
+  @IsOptional()
+  photoUrl?: string;
 }

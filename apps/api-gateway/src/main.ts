@@ -42,7 +42,7 @@ async function bootstrap() {
 
   const port = process.env.API_GATEWAY_PORT || 3000;
   await app.listen(port);
-  console.log(`🚀 API Gateway is running on: http://localhost:${port}`);
-  console.log(`📚 Swagger docs available at: http://localhost:${port}/api/docs`);
+  console.log(`API Gateway is running on: http://localhost:${port}`);
+  console.log(`Swagger docs available at: http://localhost:${port}/api/docs`);
 }
 bootstrap();

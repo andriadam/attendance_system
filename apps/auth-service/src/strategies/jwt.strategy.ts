@@ -14,7 +14,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(private configService: ConfigService) {
     const secret = configService.get<string>('JWT_SECRET') || 'default-fallback-secret';
 
-    console.log('🔐 JwtStrategy initialized with secret:', secret ? '***SET***' : 'NOT SET');
+    console.log('JwtStrategy initialized with secret:', secret ? '***SET***' : 'NOT SET');
 
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

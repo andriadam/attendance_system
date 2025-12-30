@@ -16,7 +16,7 @@ async function bootstrap() {
   const uploadsDir = join(process.cwd(), 'uploads');
   if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
-    console.log('📁 Created uploads directory:', uploadsDir);
+    console.log('Created uploads directory:', uploadsDir);
   }
 
   // Enable validation
@@ -42,8 +42,8 @@ async function bootstrap() {
 
   const port = process.env.FILE_SERVICE_PORT || 3004;
   await app.listen(port);
-  console.log(`📁 File Service is running on: http://localhost:${port}`);
-  console.log(`📁 Uploads directory: ${uploadsDir}`);
-  console.log(`📁 CORS enabled for: http://localhost:5173`);
+  console.log(`File Service is running on: http://localhost:${port}`);
+  console.log(`Uploads directory: ${uploadsDir}`);
+  console.log(`CORS enabled for: http://localhost:5173`);
 }
 bootstrap();

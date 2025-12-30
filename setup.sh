@@ -26,7 +26,7 @@ echo "🗄️ Running database migrations..."
 cd backend
 npm run typeorm migration:run
 
-echo "✅ Setup complete!"
+echo "Setup complete!"
 echo ""
 echo "To start the application:"
 echo "1. Backend: cd backend && npm run start:dev"

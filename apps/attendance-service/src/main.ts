@@ -10,7 +10,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 async function bootstrap() {
   // Verify environment variables are loaded
-  console.log('🔍 Environment Variables Check:');
+  console.log('Environment Variables Check:');
   console.log('DB_HOST:', process.env.DB_HOST);
   console.log('DB_USERNAME:', process.env.DB_USERNAME);
   console.log('DB_NAME:', process.env.DB_NAME);

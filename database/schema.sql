@@ -1,5 +1,5 @@
 -- ============================================
--- FINAL CORRECTED DATABASE SCHEMA WITH PROPER ADMIN PASSWORD
+-- FINAL MERGED DATABASE SCHEMA
 -- Save this as: database/schema.sql
 -- ============================================
 
@@ -48,7 +48,10 @@ CREATE TABLE attendances (
     check_in_time TIMESTAMP NOT NULL,
     check_out_time TIMESTAMP NULL,
     photo_url VARCHAR(255),
-    notes TEXT,
+    check_out_photo_url VARCHAR(255), 
+    notes TEXT,                      
+    check_in_notes TEXT,
+    check_out_notes TEXT,
     status ENUM('present', 'late', 'absent') DEFAULT 'present',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -92,30 +95,30 @@ INSERT INTO employees (employee_code, full_name, email, phone, position, departm
 -- Insert sample attendance records (last 7 days for admin employee)
 SET @admin_employee_id = 1;
 
-INSERT INTO attendances (employee_id, date, check_in_time, check_out_time, status, notes) VALUES
+INSERT INTO attendances (employee_id, date, check_in_time, check_out_time, photo_url, check_out_photo_url, check_in_notes, check_out_notes, status, notes) VALUES
 (@admin_employee_id, DATE_SUB(CURDATE(), INTERVAL 6 DAY),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 6 DAY), ' 08:30:00'),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 6 DAY), ' 17:30:00'),
-    'present', 'On time'),
+    NULL, NULL, 'On time', NULL, 'present', NULL),
 (@admin_employee_id, DATE_SUB(CURDATE(), INTERVAL 5 DAY),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 5 DAY), ' 08:45:00'),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 5 DAY), ' 17:15:00'),
-    'present', 'Good day'),
+    NULL, NULL, 'Good day', NULL, 'present', NULL),
 (@admin_employee_id, DATE_SUB(CURDATE(), INTERVAL 4 DAY),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 4 DAY), ' 09:15:00'),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 4 DAY), ' 18:00:00'),
-    'late', 'Traffic jam'),
+    NULL, NULL, 'Traffic jam', NULL, 'late', NULL),
 (@admin_employee_id, DATE_SUB(CURDATE(), INTERVAL 3 DAY),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 3 DAY), ' 08:20:00'),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 3 DAY), ' 17:45:00'),
-    'present', 'Productive day'),
+    NULL, NULL, 'Productive day', NULL, 'present', NULL),
 (@admin_employee_id, DATE_SUB(CURDATE(), INTERVAL 2 DAY),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 2 DAY), ' 08:35:00'),
     CONCAT(DATE_SUB(CURDATE(), INTERVAL 2 DAY), ' 17:30:00'),
-    'present', NULL);
+    NULL, NULL, NULL, NULL, 'present', NULL);
 
 -- Display success message
-SELECT '✅ Database setup completed successfully!' AS Message;
+SELECT 'Database setup completed successfully!' AS Message;
 SELECT 'Default Admin Credentials:' AS '';
 SELECT 'Username: admin' AS '';
 SELECT 'Password: admin123' AS '';

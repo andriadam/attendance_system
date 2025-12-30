@@ -22,27 +22,27 @@ export class FileService {
     // Ensure upload directory exists
     if (!fs.existsSync(this.uploadPath)) {
       fs.mkdirSync(this.uploadPath, { recursive: true });
-      console.log('📁 Created upload directory:', this.uploadPath);
+      console.log('Created upload directory:', this.uploadPath);
     }
 
     const port = this.configService.get<string>('FILE_SERVICE_PORT') || 3004;
     this.baseUrl = `http://localhost:${port}`;
 
-    console.log('📁 File Service Configuration:');
+    console.log('File Service Configuration:');
     console.log('  Upload Path:', this.uploadPath);
     console.log('  Base URL:', this.baseUrl);
   }
 
   async uploadFile(file: Express.Multer.File): Promise<{ url: string; filename: string }> {
-    console.log('📤 Upload request received');
+    console.log('Upload request received');
     console.log('  File:', file);
 
     if (!file) {
-      console.error('❌ No file provided');
+      console.error('No file provided');
       throw new BadRequestException('No file provided');
     }
 
-    console.log('✅ File received:', file.filename);
+    console.log('File received:', file.filename);
     console.log('  Original name:', file.originalname);
     console.log('  Size:', file.size, 'bytes');
     console.log('  Mimetype:', file.mimetype);

@@ -25,46 +25,59 @@ export const CheckIn: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    checkTodayAttendance();
     loadEmployeeData();
   }, []);
 
+  useEffect(() => {
+    if (employeeId) {
+      checkTodayAttendance();
+    }
+  }, [employeeId]);
+
   const loadEmployeeData = async () => {
     try {
+      if (!user) {
+        console.error('User not authenticated');
+        return;
+      }
+
+      // Find employee associated with the logged-in user
       const response = await employeeService.getAll({ page: 1, limit: 100 });
-      console.log('📋 All employees:', response.data);
+      console.log('All employees:', response.data);
 
       if (response.data && response.data.length > 0) {
-        // For now, use the first employee (or find by user.id)
-        const employee = response.data.find((e: any) => e.userId === user?.id) || response.data[0];
-        setEmployeeId(employee.id);
-        console.log('✅ Employee loaded:', employee);
+        const employee = response.data.find((e: any) => e.userId === user.id);
+        if (employee) {
+          setEmployeeId(employee.id);
+          console.log('Employee loaded:', employee);
+        } else {
+          console.error('No employee data found for current user');
+          alert('Employee data not found for current user. Please contact admin.');
+        }
       } else {
-        console.error('❌ No employee data found');
+        console.error('No employee data found');
         alert('Employee data not found. Please contact admin.');
       }
     } catch (error) {
-      console.error('❌ Error loading employee data:', error);
+      console.error('Error loading employee data:', error);
     }
   };
 
   const checkTodayAttendance = async () => {
     try {
-      const today = new Date().toISOString().split('T')[0];
-      const response = await attendanceService.getAll({
-        startDate: today,
-        endDate: today,
-      });
-      if (response.data && response.data.length > 0) {
-        setTodayAttendance(response.data[0]);
+      if (!employeeId) {
+        console.error('Employee ID not available');
+        return;
       }
+      const attendance = await attendanceService.getTodayAttendance(employeeId);
+      setTodayAttendance(attendance);
     } catch (error) {
       console.error('Error checking today attendance:', error);
     }
   };
 
   const handlePhotoCapture = (file: File) => {
-    console.log('📸 Photo captured successfully');
+    console.log('Photo captured successfully');
     console.log('File details:', {
       name: file.name,
       size: file.size,
@@ -77,7 +90,7 @@ export const CheckIn: React.FC = () => {
   };
 
   const handleCheckIn = async () => {
-    console.log('\n🚀 ========== CHECK-IN PROCESS START ==========');
+    console.log('\n ========== CHECK-IN PROCESS START ==========');
 
     if (!photoFile) {
       alert('Please capture a photo first');
@@ -89,7 +102,7 @@ export const CheckIn: React.FC = () => {
       return;
     }
 
-    console.log('📋 Check-in data:');
+    console.log('  Check-in data:');
     console.log('  Employee ID:', employeeId);
     console.log('  Photo file:', photoFile);
     console.log('  Notes:', notes);
@@ -99,7 +112,7 @@ export const CheckIn: React.FC = () => {
     try {
       // Step 1: Upload photo
       setUploadProgress('Uploading photo...');
-      console.log('\n📤 STEP 1: Uploading photo to File Service...');
+      console.log('\nSTEP 1: Uploading photo to File Service...');
       console.log('Photo details:', {
         name: photoFile.name,
         size: `${(photoFile.size / 1024).toFixed(2)} KB`,
@@ -108,12 +121,12 @@ export const CheckIn: React.FC = () => {
 
       const uploadResult = await fileService.uploadFile(photoFile);
 
-      console.log('✅ Photo uploaded successfully!');
+      console.log('Photo uploaded successfully!');
       console.log('Upload result:', uploadResult);
 
       // Step 2: Create attendance record
       setUploadProgress('Creating attendance record...');
-      console.log('\n📝 STEP 2: Creating attendance record...');
+      console.log('\n STEP 2: Creating attendance record...');
 
       const checkInData = {
         employeeId: employeeId,
@@ -125,14 +138,14 @@ export const CheckIn: React.FC = () => {
 
       const attendanceResult = await attendanceService.checkIn(checkInData);
 
-      console.log('✅ Attendance record created!');
+      console.log('Attendance record created!');
       console.log('Result:', attendanceResult);
-      console.log('\n🎉 ========== CHECK-IN COMPLETE ==========\n');
+      console.log('\n========== CHECK-IN COMPLETE ==========\n');
 
       alert('Check-in successful!');
       navigate('/dashboard');
     } catch (error: any) {
-      console.error('\n❌ ========== CHECK-IN FAILED ==========');
+      console.error('\n========== CHECK-IN FAILED ==========');
       console.error('Error details:', error);
       console.error('Error response:', error.response?.data);
       console.error('Error message:', error.message);
@@ -278,8 +291,7 @@ export const CheckIn: React.FC = () => {
           {/* Debug Info */}
           {photoFile && (
             <div className="text-xs text-gray-500 p-2 bg-gray-50 rounded">
-              <p>✅ Photo ready for upload</p>
-              {/* <p>📁 File Service: http://localhost:3004</p> */}
+              <p>Photo ready for upload</p>
             </div>
           )}
         </div>

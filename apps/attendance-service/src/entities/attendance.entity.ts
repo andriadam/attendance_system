@@ -39,8 +39,17 @@ export class Attendance {
   @Column({ name: 'photo_url', nullable: true })
   photoUrl: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'check_out_photo_url', nullable: true })
+  checkOutPhotoUrl: string;
+
+  @Column({ name: 'notes', type: 'text', nullable: true })
   notes: string;
+
+  @Column({ name: 'check_in_notes', type: 'text', nullable: true })
+  checkInNotes: string;
+
+  @Column({ name: 'check_out_notes', type: 'text', nullable: true })
+  checkOutNotes: string;
 
   @Column({
     type: 'enum',

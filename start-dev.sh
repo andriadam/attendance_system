@@ -11,15 +11,15 @@ NC='\033[0m' # No Color
 
 # Check if Node.js is installed
 if ! command -v node &> /dev/null; then
-    echo -e "${RED}❌ Node.js is not installed. Please install Node.js v18 or higher.${NC}"
+    echo -e "${RED}Node.js is not installed. Please install Node.js v18 or higher.${NC}"
     exit 1
 fi
 
 # Check if MySQL is running
 if ! command -v mysql &> /dev/null; then
-    echo -e "${YELLOW}⚠️  MySQL command not found. Make sure MySQL is installed and running.${NC}"
+    echo -e "${YELLOW} MySQL command not found. Make sure MySQL is installed and running.${NC}"
 else
-    echo -e "${GREEN}✅ MySQL found${NC}"
+    echo -e "${GREEN}MySQL found${NC}"
 fi
 
 # Check if node_modules exists
@@ -38,7 +38,7 @@ fi
 mkdir -p apps/file-service/uploads
 
 echo ""
-echo -e "${GREEN}✅ All dependencies installed${NC}"
+echo -e "${GREEN}All dependencies installed${NC}"
 echo ""
 echo "🌐 Services will start on:"
 echo "  - Frontend:          http://localhost:5173"

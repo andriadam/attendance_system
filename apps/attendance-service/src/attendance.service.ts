@@ -57,7 +57,7 @@ export class AttendanceService {
       date: dateOnly,
       checkInTime: checkInTime,
       photoUrl: checkInDto.photoUrl,
-      notes: checkInDto.notes,
+      checkInNotes: checkInDto.notes, // Store check-in notes in the new field
       status: status,
     });
 
@@ -65,6 +65,10 @@ export class AttendanceService {
   }
 
   async checkOut(id: number, checkOutDto: CheckOutDto): Promise<Attendance> {
+    console.log('Check-out service called');
+    console.log('Attendance ID:', id);
+    console.log('Check-out data:', checkOutDto);
+
     const attendance = await this.attendanceRepository.findOne({
       where: { id },
     });
@@ -78,11 +82,21 @@ export class AttendanceService {
     }
 
     attendance.checkOutTime = new Date();
-    if (checkOutDto.notes) {
-      attendance.notes = checkOutDto.notes;
+
+    // Update photo URL for check-out if provided
+    if (checkOutDto.photoUrl) {
+      attendance.checkOutPhotoUrl = checkOutDto.photoUrl;
+      console.log('Check-out photo saved:', checkOutDto.photoUrl);
     }
 
-    return this.attendanceRepository.save(attendance);
+    if (checkOutDto.notes) {
+      attendance.checkOutNotes = checkOutDto.notes;
+    }
+
+    const result = await this.attendanceRepository.save(attendance);
+    console.log('Check-out saved successfully');
+
+    return result;
   }
 
   async findAll(query: QueryAttendanceDto) {
