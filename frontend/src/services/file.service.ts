@@ -37,9 +37,7 @@ export const fileService = {
     }
   },
 
-  async uploadFiles(
-    files: File[]
-  ): Promise<{ url: string; filename: string }[]> {
+  async uploadFiles(files: File[]): Promise<{ url: string; filename: string }[]> {
     const formData = new FormData();
     files.forEach((file) => formData.append('files', file));
 

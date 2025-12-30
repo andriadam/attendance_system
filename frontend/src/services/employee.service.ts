@@ -1,9 +1,5 @@
 import api from './api';
-import {
-  Employee,
-  CreateEmployeeDto,
-  EmployeeQuery,
-} from '../types/employee.types';
+import { Employee, CreateEmployeeDto, EmployeeQuery } from '../types/employee.types';
 
 export const employeeService = {
   async getAll(query?: EmployeeQuery) {

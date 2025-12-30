@@ -1,11 +1,6 @@
-import {
-  Injectable,
-  NotFoundException,
-  ConflictException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Attendance, AttendanceStatus } from './entities/attendance.entity';
 import { Employee } from './entities/employee.entity';
 import { CheckInDto } from './dto/check-in.dto';
@@ -19,7 +14,7 @@ export class AttendanceService {
     private attendanceRepository: Repository<Attendance>,
     @InjectRepository(Employee)
     private employeeRepository: Repository<Employee>,
-  ) { }
+  ) {}
 
   async checkIn(checkInDto: CheckInDto): Promise<Attendance> {
     // Verify employee exists
@@ -100,14 +95,7 @@ export class AttendanceService {
   }
 
   async findAll(query: QueryAttendanceDto) {
-    const {
-      employeeId,
-      startDate,
-      endDate,
-      status,
-      page = 1,
-      limit = 10,
-    } = query;
+    const { employeeId, startDate, endDate, status, page = 1, limit = 10 } = query;
     const skip = (page - 1) * limit;
 
     const queryBuilder = this.attendanceRepository
@@ -145,7 +133,6 @@ export class AttendanceService {
       });
     }
 
-
     if (status) {
       queryBuilder.andWhere('attendance.status = :status', { status });
     }
@@ -182,10 +169,7 @@ export class AttendanceService {
     return attendance;
   }
 
-  async findMyAttendances(
-    employeeId: number,
-    query: QueryAttendanceDto,
-  ) {
+  async findMyAttendances(employeeId: number, query: QueryAttendanceDto) {
     return this.findAll({ ...query, employeeId });
   }
 
@@ -201,11 +185,7 @@ export class AttendanceService {
     });
   }
 
-  async getAttendanceReport(
-    startDate: string,
-    endDate: string,
-    employeeId?: number,
-  ) {
+  async getAttendanceReport(startDate: string, endDate: string, employeeId?: number) {
     const queryBuilder = this.attendanceRepository
       .createQueryBuilder('attendance')
       .leftJoinAndSelect('attendance.employee', 'employee')
@@ -225,11 +205,9 @@ export class AttendanceService {
     // Calculate statistics
     const stats = {
       total: attendances.length,
-      present: attendances.filter((a) => a.status === AttendanceStatus.PRESENT)
-        .length,
+      present: attendances.filter((a) => a.status === AttendanceStatus.PRESENT).length,
       late: attendances.filter((a) => a.status === AttendanceStatus.LATE).length,
-      absent: attendances.filter((a) => a.status === AttendanceStatus.ABSENT)
-        .length,
+      absent: attendances.filter((a) => a.status === AttendanceStatus.ABSENT).length,
     };
 
     return {

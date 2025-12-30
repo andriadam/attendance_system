@@ -31,11 +31,7 @@ export function Table<T extends Record<string, any>>({
   }
 
   if (data.length === 0) {
-    return (
-      <div className="text-center py-8 text-gray-500">
-        {emptyText}
-      </div>
-    );
+    return <div className="text-center py-8 text-gray-500">{emptyText}</div>;
   }
 
   return (
@@ -62,9 +58,7 @@ export function Table<T extends Record<string, any>>({
             >
               {columns.map((column) => (
                 <td key={column.key} className="px-6 py-4 whitespace-nowrap">
-                  {column.render
-                    ? column.render(record[column.key], record)
-                    : record[column.key]}
+                  {column.render ? column.render(record[column.key], record) : record[column.key]}
                 </td>
               ))}
             </tr>

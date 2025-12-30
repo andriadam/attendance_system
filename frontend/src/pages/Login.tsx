@@ -60,11 +60,7 @@ export const Login: React.FC = () => {
             required
           />
 
-          <Button
-            type="submit"
-            loading={loading}
-            className="w-full"
-          >
+          <Button type="submit" loading={loading} className="w-full">
             Login
           </Button>
         </form>

@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsEnum, IsNumber, IsDateString, Min } from 'class-validator';
+import { IsOptional, IsEnum, IsNumber, IsDateString, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import { AttendanceStatus } from '../entities/attendance.entity';
 

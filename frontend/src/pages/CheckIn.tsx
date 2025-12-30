@@ -177,9 +177,7 @@ export const CheckIn: React.FC = () => {
     return (
       <Layout>
         <Card title="Already Checked Out">
-          <p className="text-gray-600">
-            You have already completed your attendance for today.
-          </p>
+          <p className="text-gray-600">You have already completed your attendance for today.</p>
         </Card>
       </Layout>
     );
@@ -199,11 +197,7 @@ export const CheckIn: React.FC = () => {
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add any notes..."
             />
-            <Button
-              onClick={handleCheckOut}
-              loading={loading}
-              className="w-full"
-            >
+            <Button onClick={handleCheckOut} loading={loading} className="w-full">
               Check Out
             </Button>
           </div>
@@ -282,9 +276,7 @@ export const CheckIn: React.FC = () => {
           {/* Progress Message */}
           {loading && uploadProgress && (
             <div className="p-3 bg-yellow-50 rounded-lg">
-              <p className="text-sm text-yellow-800 text-center">
-                {uploadProgress}
-              </p>
+              <p className="text-sm text-yellow-800 text-center">{uploadProgress}</p>
             </div>
           )}
 
@@ -303,10 +295,7 @@ export const CheckIn: React.FC = () => {
         title="Capture Photo"
         size="lg"
       >
-        <CameraCapture
-          onCapture={handlePhotoCapture}
-          onCancel={() => setShowCamera(false)}
-        />
+        <CameraCapture onCapture={handlePhotoCapture} onCancel={() => setShowCamera(false)} />
       </Modal>
     </Layout>
   );

@@ -33,7 +33,8 @@ import * as path from 'path';
           port: parseInt(configService.get('DB_PORT') || '3306'),
           username: configService.get('DB_USERNAME') || 'root',
           password: configService.get('DB_PASSWORD') || '', // Empty string for no password
-          database: configService.get('DB_NAME') || configService.get('DB_DATABASE') || 'attendance_system',
+          database:
+            configService.get('DB_NAME') || configService.get('DB_DATABASE') || 'attendance_system',
           entities: [User],
           synchronize: false,
           logging: ['error', 'warn'],
@@ -46,7 +47,8 @@ import * as path from 'path';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        const secret = configService.get('JWT_SECRET') || 'default-fallback-secret-change-in-production';
+        const secret =
+          configService.get('JWT_SECRET') || 'default-fallback-secret-change-in-production';
         const expiresIn = configService.get('JWT_EXPIRES_IN') || '60m';
 
         console.log('JWT Configuration:');
@@ -66,4 +68,4 @@ import * as path from 'path';
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, LocalStrategy],
 })
-export class AuthModule { }
+export class AuthModule {}

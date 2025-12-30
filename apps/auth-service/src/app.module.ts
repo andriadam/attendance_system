@@ -24,4 +24,4 @@ import { AuthModule } from './auth.module';
   controllers: [],
   providers: [],
 })
-export class AppModule { }
+export class AppModule {}

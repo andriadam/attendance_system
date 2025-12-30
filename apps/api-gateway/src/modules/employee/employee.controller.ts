@@ -11,7 +11,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { EmployeeService } from './employee.service';
 
 @ApiTags('employees')
@@ -21,40 +21,28 @@ export class EmployeeController {
 
   @Post()
   @ApiOperation({ summary: 'Create new employee' })
-  create(
-    @Body() createEmployeeDto: any,
-    @Headers('authorization') authorization: string,
-  ) {
+  create(@Body() createEmployeeDto: any, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.employeeService.create(createEmployeeDto, token);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all employees' })
-  findAll(
-    @Query() query: any,
-    @Headers('authorization') authorization: string,
-  ) {
+  findAll(@Query() query: any, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.employeeService.findAll(query, token);
   }
 
   @Get('search')
   @ApiOperation({ summary: 'Search employees' })
-  search(
-    @Query('q') searchTerm: string,
-    @Headers('authorization') authorization: string,
-  ) {
+  search(@Query('q') searchTerm: string, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.employeeService.search(searchTerm, token);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get employee by ID' })
-  findOne(
-    @Param('id') id: string,
-    @Headers('authorization') authorization: string,
-  ) {
+  findOne(@Param('id') id: string, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.employeeService.findOne(+id, token);
   }
@@ -72,10 +60,7 @@ export class EmployeeController {
 
   @Get('user/:userId')
   @ApiOperation({ summary: 'Get employee by user ID' })
-  findByUserId(
-    @Param('userId') userId: string,
-    @Headers('authorization') authorization: string,
-  ) {
+  findByUserId(@Param('userId') userId: string, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.employeeService.findByUserId(+userId, token);
   }
@@ -83,10 +68,7 @@ export class EmployeeController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete employee' })
-  remove(
-    @Param('id') id: string,
-    @Headers('authorization') authorization: string,
-  ) {
+  remove(@Param('id') id: string, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.employeeService.remove(+id, token);
   }

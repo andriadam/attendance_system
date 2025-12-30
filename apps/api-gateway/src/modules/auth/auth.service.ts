@@ -8,10 +8,7 @@ import { AxiosError } from 'axios';
 export class AuthService {
   private authServiceUrl: string;
 
-  constructor(
-    private httpService: HttpService,
-    private configService: ConfigService,
-  ) {
+  constructor(private httpService: HttpService, private configService: ConfigService) {
     const host = this.configService.get('AUTH_SERVICE_HOST') || 'localhost';
     const port = this.configService.get('AUTH_SERVICE_PORT') || 3001;
     this.authServiceUrl = `http://${host}:${port}`;
@@ -34,13 +31,9 @@ export class AuthService {
   async register(registerDto: any, token: string) {
     try {
       const response = await firstValueFrom(
-        this.httpService.post(
-          `${this.authServiceUrl}/auth/register`,
-          registerDto,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        ),
+        this.httpService.post(`${this.authServiceUrl}/auth/register`, registerDto, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       );
       return response.data;
     } catch (error) {
@@ -80,10 +73,7 @@ export class AuthService {
 
   private handleError(error: any) {
     if (error instanceof AxiosError && error.response) {
-      throw new HttpException(
-        error.response.data,
-        error.response.status,
-      );
+      throw new HttpException(error.response.data, error.response.status);
     }
     throw error;
   }

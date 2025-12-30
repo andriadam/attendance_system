@@ -27,7 +27,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       // Get employee ID
       const empResponse = await employeeService.getAll({ page: 1, limit: 100 });
       if (empResponse.data && empResponse.data.length > 0) {
-        const employee = empResponse.data.find((e: any) => e.userId === user?.id) || empResponse.data[0];
+        const employee =
+          empResponse.data.find((e: any) => e.userId === user?.id) || empResponse.data[0];
 
         // Check today's attendance
         const today = new Date().toISOString().split('T')[0];
@@ -73,9 +74,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div className="flex items-center gap-3">
               <span className="text-3xl">📋</span>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Attendance System
-                </h1>
+                <h1 className="text-2xl font-bold text-gray-900">Attendance System</h1>
                 <p className="text-xs text-gray-500">WFH Monitoring</p>
               </div>
             </div>
@@ -103,7 +102,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="flex space-x-8">
             <button
               onClick={() => navigate('/dashboard')}
-              className={`px-3 py-4 text-sm font-medium transition-colors ${isActive('/dashboard')}`}
+              className={`px-3 py-4 text-sm font-medium transition-colors ${isActive(
+                '/dashboard',
+              )}`}
             >
               🏠 Dashboard
             </button>
@@ -114,7 +115,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 {!hasCheckedIn && (
                   <button
                     onClick={() => navigate('/check-in')}
-                    className={`px-3 py-4 text-sm font-medium transition-colors ${isActive('/check-in')}`}
+                    className={`px-3 py-4 text-sm font-medium transition-colors ${isActive(
+                      '/check-in',
+                    )}`}
                   >
                     📸 Check In
                   </button>
@@ -123,7 +126,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 {hasCheckedIn && !hasCheckedOut && (
                   <button
                     onClick={() => navigate('/check-out')}
-                    className={`px-3 py-4 text-sm font-medium transition-colors ${isActive('/check-out')}`}
+                    className={`px-3 py-4 text-sm font-medium transition-colors ${isActive(
+                      '/check-out',
+                    )}`}
                   >
                     🚪 Check Out
                   </button>
@@ -133,7 +138,9 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <button
               onClick={() => navigate('/my-attendance')}
-              className={`px-3 py-4 text-sm font-medium transition-colors ${isActive('/my-attendance')}`}
+              className={`px-3 py-4 text-sm font-medium transition-colors ${isActive(
+                '/my-attendance',
+              )}`}
             >
               📊 My Attendance
             </button>
@@ -142,13 +149,17 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
               <>
                 <button
                   onClick={() => navigate('/employees')}
-                  className={`px-3 py-4 text-sm font-medium transition-colors ${isActive('/employees')}`}
+                  className={`px-3 py-4 text-sm font-medium transition-colors ${isActive(
+                    '/employees',
+                  )}`}
                 >
                   👥 Employees
                 </button>
                 <button
                   onClick={() => navigate('/attendance-monitoring')}
-                  className={`px-3 py-4 text-sm font-medium transition-colors ${isActive('/attendance-monitoring')}`}
+                  className={`px-3 py-4 text-sm font-medium transition-colors ${isActive(
+                    '/attendance-monitoring',
+                  )}`}
                 >
                   📋 Monitoring
                 </button>
@@ -174,9 +185,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {children}
-      </main>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">{children}</main>
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 mt-auto">

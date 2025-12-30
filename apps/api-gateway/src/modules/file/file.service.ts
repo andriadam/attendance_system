@@ -8,10 +8,7 @@ import { AxiosError } from 'axios';
 export class FileService {
   private fileServiceUrl: string;
 
-  constructor(
-    private httpService: HttpService,
-    private configService: ConfigService,
-  ) {
+  constructor(private httpService: HttpService, private configService: ConfigService) {
     const host = this.configService.get('FILE_SERVICE_HOST') || 'localhost';
     const port = this.configService.get('FILE_SERVICE_PORT') || 3004;
     this.fileServiceUrl = `http://${host}:${port}`;

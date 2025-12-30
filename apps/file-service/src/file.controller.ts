@@ -19,7 +19,7 @@ import { extname } from 'path';
 
 @Controller('files')
 export class FileController {
-  constructor(private readonly fileService: FileService) { }
+  constructor(private readonly fileService: FileService) {}
 
   @Post('upload')
   @UseInterceptors(

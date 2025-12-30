@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { Card } from '../components/common/Card';
@@ -7,14 +7,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { attendanceService } from '../services/attendance.service';
 import { employeeService } from '../services/employee.service';
 import { Attendance } from '../types/attendance.types';
-import { formatDateTime, formatTime } from '../utils/formatDate';
+import { formatTime } from '../utils/formatDate';
 
 export const Dashboard: React.FC = () => {
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [todayAttendance, setTodayAttendance] = useState<Attendance | null>(null);
   const [loading, setLoading] = useState(true);
-  const [employeeId, setEmployeeId] = useState<number | null>(null);
+  const [_employeeId, setEmployeeId] = useState<number | null>(null);
   const [stats, setStats] = useState({
     thisMonth: 0,
     present: 0,
@@ -32,7 +32,8 @@ export const Dashboard: React.FC = () => {
       // Load employee data
       const empResponse = await employeeService.getAll({ page: 1, limit: 100 });
       if (empResponse.data && empResponse.data.length > 0) {
-        const employee = empResponse.data.find((e: any) => e.userId === user?.id) || empResponse.data[0];
+        const employee =
+          empResponse.data.find((e: any) => e.userId === user?.id) || empResponse.data[0];
         setEmployeeId(employee.id);
 
         // Load today's attendance
@@ -93,24 +94,6 @@ export const Dashboard: React.FC = () => {
     }
   };
 
-  const handleCheckOut = async () => {
-    if (!todayAttendance || todayAttendance.checkOutTime) return;
-
-    const confirmCheckOut = window.confirm('Are you sure you want to check out now?');
-    if (!confirmCheckOut) return;
-
-    try {
-      setLoading(true);
-      await attendanceService.checkOut(todayAttendance.id, {});
-      alert('Check-out successful!');
-      await loadData(); // Reload data
-    } catch (error: any) {
-      console.error('Check-out error:', error);
-      alert(error.response?.data?.message || 'Check-out failed');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const getTodayStatus = () => {
     if (!todayAttendance) {
@@ -144,16 +127,11 @@ export const Dashboard: React.FC = () => {
         {/* Header */}
         <div>
           <h2 className="text-3xl font-bold text-gray-900">Dashboard</h2>
-          <p className="text-gray-600 mt-1">
-            Welcome back, {user?.username}!
-          </p>
+          <p className="text-gray-600 mt-1">Welcome back, {user?.username}!</p>
         </div>
 
         {/* Today's Status Card */}
-        <Card
-          title="Today's Attendance"
-          className="border-2 border-blue-200"
-        >
+        <Card title="Today's Attendance" className="border-2 border-blue-200">
           {loading ? (
             <p className="text-gray-500">Loading...</p>
           ) : (
@@ -194,7 +172,10 @@ export const Dashboard: React.FC = () => {
                     <div className="flex justify-between pt-2 border-t border-gray-200">
                       <span className="text-gray-600">Duration:</span>
                       <span className="font-semibold text-blue-600">
-                        {calculateDuration(todayAttendance.checkInTime, todayAttendance.checkOutTime)}
+                        {calculateDuration(
+                          todayAttendance.checkInTime,
+                          todayAttendance.checkOutTime,
+                        )}
                       </span>
                     </div>
                   )}
@@ -210,10 +191,7 @@ export const Dashboard: React.FC = () => {
               {/* Action Buttons */}
               <div className="flex gap-2">
                 {status.action === 'check-in' && (
-                  <Button
-                    onClick={() => navigate('/check-in')}
-                    className="w-full"
-                  >
+                  <Button onClick={() => navigate('/check-in')} className="w-full">
                     📸 Check In Now
                   </Button>
                 )}
@@ -231,9 +209,7 @@ export const Dashboard: React.FC = () => {
 
                 {status.action === 'none' && (
                   <div className="w-full p-3 bg-green-50 rounded-lg text-center">
-                    <p className="text-green-800 font-medium">
-                      You're all done for today!
-                    </p>
+                    <p className="text-green-800 font-medium">You're all done for today!</p>
                   </div>
                 )}
               </div>

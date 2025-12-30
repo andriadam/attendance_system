@@ -1,19 +1,11 @@
-import {
-  Controller,
-  Post,
-  Get,
-  Body,
-  Headers,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Post, Get, Body, Headers, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
 
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) { }
+  constructor(private readonly authService: AuthService) {}
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -29,10 +21,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Register new user (Admin only)' })
   @ApiResponse({ status: 201, description: 'User registered successfully' })
   @ApiResponse({ status: 409, description: 'User already exists' })
-  register(
-    @Body() registerDto: any,
-    @Headers('authorization') authorization: string,
-  ) {
+  register(@Body() registerDto: any, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.authService.register(registerDto, token);
   }

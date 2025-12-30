@@ -74,12 +74,13 @@ export const EmployeeList: React.FC = () => {
       title: 'Status',
       render: (value: EmployeeStatus) => (
         <span
-          className={`px-2 py-1 text-xs font-semibold rounded ${value === 'active'
-            ? 'bg-green-100 text-green-800'
-            : value === 'inactive'
+          className={`px-2 py-1 text-xs font-semibold rounded ${
+            value === 'active'
+              ? 'bg-green-100 text-green-800'
+              : value === 'inactive'
               ? 'bg-gray-100 text-gray-800'
               : 'bg-red-100 text-red-800'
-            }`}
+          }`}
         >
           {value.toUpperCase()}
         </span>
@@ -88,7 +89,7 @@ export const EmployeeList: React.FC = () => {
     {
       key: 'id',
       title: 'Actions',
-      render: (value: number, record: Employee) => (
+      render: (value: number, _record: Employee) => (
         <div className="flex gap-2">
           <Button
             size="sm"
@@ -97,11 +98,7 @@ export const EmployeeList: React.FC = () => {
           >
             Edit
           </Button>
-          <Button
-            size="sm"
-            variant="danger"
-            onClick={() => handleDelete(value)}
-          >
+          <Button size="sm" variant="danger" onClick={() => handleDelete(value)}>
             Delete
           </Button>
         </div>
@@ -113,11 +110,7 @@ export const EmployeeList: React.FC = () => {
     <Layout>
       <Card
         title="Employee Management"
-        actions={
-          <Button onClick={() => navigate('/employees/form')}>
-            + Add Employee
-          </Button>
-        }
+        actions={<Button onClick={() => navigate('/employees/form')}>+ Add Employee</Button>}
       >
         {/* Filters */}
         <div className="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">

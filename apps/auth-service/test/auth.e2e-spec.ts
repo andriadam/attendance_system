@@ -44,8 +44,6 @@ describe('AuthController (e2e)', () => {
   });
 
   it('/auth/profile (GET) - without token', () => {
-    return request(app.getHttpServer())
-      .get('/auth/profile')
-      .expect(401);
+    return request(app.getHttpServer()).get('/auth/profile').expect(401);
   });
 });

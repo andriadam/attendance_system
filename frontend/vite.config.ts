@@ -15,7 +15,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',  // API Gateway, NOT auth-service!
+        target: 'http://localhost:3000', // API Gateway, NOT auth-service!
         changeOrigin: true,
         secure: false,
         rewrite: (path) => path, // Keep /api prefix

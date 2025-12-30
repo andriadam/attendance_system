@@ -33,10 +33,7 @@ export class FileController {
   @Delete(':filename')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete file' })
-  deleteFile(
-    @Param('filename') filename: string,
-    @Headers('authorization') authorization: string,
-  ) {
+  deleteFile(@Param('filename') filename: string, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.fileService.deleteFile(filename, token);
   }

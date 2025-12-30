@@ -1,3 +1,5 @@
+import { Employee } from './employee.types';
+
 export enum AttendanceStatus {
   PRESENT = 'present',
   LATE = 'late',

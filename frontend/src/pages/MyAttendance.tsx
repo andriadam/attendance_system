@@ -50,12 +50,13 @@ export const MyAttendance: React.FC = () => {
       title: 'Status',
       render: (value: AttendanceStatus) => (
         <span
-          className={`px-2 py-1 text-xs font-semibold rounded ${value === 'present'
-            ? 'bg-green-100 text-green-800'
-            : value === 'late'
+          className={`px-2 py-1 text-xs font-semibold rounded ${
+            value === 'present'
+              ? 'bg-green-100 text-green-800'
+              : value === 'late'
               ? 'bg-yellow-100 text-yellow-800'
               : 'bg-red-100 text-yellow-800'
-            }`}
+          }`}
         >
           {value.toUpperCase()}
         </span>

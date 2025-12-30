@@ -6,10 +6,7 @@ interface CameraCaptureProps {
   onCancel: () => void;
 }
 
-export const CameraCapture: React.FC<CameraCaptureProps> = ({
-  onCapture,
-  onCancel,
-}) => {
+export const CameraCapture: React.FC<CameraCaptureProps> = ({ onCapture, onCancel }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);

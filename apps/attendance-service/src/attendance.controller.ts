@@ -1,14 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Query,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AttendanceService } from './attendance.service';
 import { CheckInDto } from './dto/check-in.dto';
@@ -46,10 +36,7 @@ export class AttendanceController {
   @Get('my')
   @ApiOperation({ summary: 'Get my attendances' })
   @ApiResponse({ status: 200, description: 'Return user attendances' })
-  findMyAttendances(
-    @Query('employeeId') employeeId: string,
-    @Query() query: QueryAttendanceDto,
-  ) {
+  findMyAttendances(@Query('employeeId') employeeId: string, @Query() query: QueryAttendanceDto) {
     return this.attendanceService.findMyAttendances(+employeeId, query);
   }
 

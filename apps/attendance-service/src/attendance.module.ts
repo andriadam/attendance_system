@@ -27,7 +27,8 @@ import * as path from 'path';
           port: parseInt(configService.get('DB_PORT') || '3306'),
           username: configService.get('DB_USERNAME') || 'root',
           password: configService.get('DB_PASSWORD') || '',
-          database: configService.get('DB_NAME') || configService.get('DB_DATABASE') || 'attendance_system',
+          database:
+            configService.get('DB_NAME') || configService.get('DB_DATABASE') || 'attendance_system',
           entities: [Attendance, Employee],
           synchronize: false,
           logging: ['error'],
@@ -41,4 +42,4 @@ import * as path from 'path';
   controllers: [AttendanceController],
   providers: [AttendanceService],
 })
-export class AttendanceModule { }
+export class AttendanceModule {}

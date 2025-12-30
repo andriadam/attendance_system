@@ -14,10 +14,7 @@ export const attendanceService = {
   },
 
   async checkOut(id: number, data?: CheckOutDto): Promise<Attendance> {
-    const response = await api.patch<Attendance>(
-      `/attendances/${id}/check-out`,
-      data
-    );
+    const response = await api.patch<Attendance>(`/attendances/${id}/check-out`, data);
     return response.data;
   },
 
@@ -41,7 +38,7 @@ export const attendanceService = {
   async getReport(
     startDate: string,
     endDate: string,
-    employeeId?: number
+    employeeId?: number,
   ): Promise<AttendanceReport> {
     const response = await api.get<AttendanceReport>('/attendances/report', {
       params: { startDate, endDate, employeeId },

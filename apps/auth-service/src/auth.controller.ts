@@ -7,7 +7,6 @@ import {
   Request,
   HttpCode,
   HttpStatus,
-  Headers,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -58,8 +57,8 @@ export class AuthController {
 
   @Public()
   @Post('refresh')
-  async refresh(@Body() body: { refreshToken: string }) {
-    // TODO: Implement refresh token logic
+  async refresh() {
+    // TODO: Implement refresh token logic with refreshToken from body
     return { message: 'Token refreshed' };
   }
 }

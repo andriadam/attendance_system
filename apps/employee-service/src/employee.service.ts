@@ -1,17 +1,12 @@
-import {
-  Injectable,
-  NotFoundException,
-  ConflictException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like, ILike } from 'typeorm';
+import { Repository, ILike } from 'typeorm';
 import { Employee } from './entities/employee.entity';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { QueryEmployeeDto } from './dto/query-employee.dto';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
-import { User } from './entities/user.entity';
 import { UserRole } from './entities/user.entity';
 import { firstValueFrom } from 'rxjs';
 
@@ -33,10 +28,7 @@ export class EmployeeService {
   async create(createEmployeeDto: CreateEmployeeDto): Promise<Employee> {
     // Check if employee code already exists
     const existingEmployee = await this.employeeRepository.findOne({
-      where: [
-        { employeeCode: createEmployeeDto.employeeCode },
-        { email: createEmployeeDto.email },
-      ],
+      where: [{ employeeCode: createEmployeeDto.employeeCode }, { email: createEmployeeDto.email }],
     });
 
     if (existingEmployee) {
@@ -44,7 +36,7 @@ export class EmployeeService {
     }
 
     // Create a user account for the employee
-    let username = createEmployeeDto.email.split('@')[0]; // Use email prefix as username
+    const username = createEmployeeDto.email.split('@')[0]; // Use email prefix as username
     const defaultPassword = 'password123'; // Default password that employee should change later
 
     // Ensure username is unique by appending a number if needed
@@ -60,7 +52,7 @@ export class EmployeeService {
             username: uniqueUsername,
             password: defaultPassword,
             role: UserRole.EMPLOYEE,
-          })
+          }),
         );
 
         const userId = userResponse.data.user.id;
@@ -83,17 +75,25 @@ export class EmployeeService {
           counter++;
         } else if (error.response?.status === 401) {
           // Unauthorized error - likely auth service configuration issue
-          throw new ConflictException('Failed to create user account for employee: Unauthorized. Check auth service configuration and ensure it is running.');
+          throw new ConflictException(
+            'Failed to create user account for employee: Unauthorized. Check auth service configuration and ensure it is running.',
+          );
         } else if (error.response?.status === 404) {
           // Endpoint not found
-          throw new ConflictException('Failed to create user account for employee: Auth service endpoint not found. Check if auth service is running and endpoint is correct.');
+          throw new ConflictException(
+            'Failed to create user account for employee: Auth service endpoint not found. Check if auth service is running and endpoint is correct.',
+          );
         } else if (error.response?.status === 500) {
           // Internal server error
-          throw new ConflictException('Failed to create user account for employee: Internal server error in auth service.');
+          throw new ConflictException(
+            'Failed to create user account for employee: Internal server error in auth service.',
+          );
         } else {
           // If it's a different error, re-throw it with more details
           const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
-          throw new ConflictException(`Failed to create user account for employee: ${errorMessage}`);
+          throw new ConflictException(
+            `Failed to create user account for employee: ${errorMessage}`,
+          );
         }
       }
     }
@@ -165,17 +165,11 @@ export class EmployeeService {
     return employee;
   }
 
-  async update(
-    id: number,
-    updateEmployeeDto: UpdateEmployeeDto,
-  ): Promise<Employee> {
+  async update(id: number, updateEmployeeDto: UpdateEmployeeDto): Promise<Employee> {
     const employee = await this.findOne(id);
 
     // Check if email or employee code is being changed to existing one
-    if (
-      updateEmployeeDto.email ||
-      updateEmployeeDto.employeeCode
-    ) {
+    if (updateEmployeeDto.email || updateEmployeeDto.employeeCode) {
       const existingEmployee = await this.employeeRepository.findOne({
         where: [
           { email: updateEmployeeDto.email },

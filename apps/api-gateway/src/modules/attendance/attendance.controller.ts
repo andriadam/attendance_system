@@ -1,15 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Query,
-  Headers,
-  HttpCode,
-  HttpStatus,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Query, Headers } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { AttendanceService } from './attendance.service';
 
@@ -22,10 +11,7 @@ export class AttendanceController {
   @ApiOperation({ summary: 'Check-in attendance' })
   @ApiResponse({ status: 201, description: 'Checked in successfully' })
   @ApiResponse({ status: 409, description: 'Already checked in' })
-  checkIn(
-    @Body() checkInDto: any,
-    @Headers('authorization') authorization: string,
-  ) {
+  checkIn(@Body() checkInDto: any, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.attendanceService.checkIn(checkInDto, token);
   }
@@ -46,10 +32,7 @@ export class AttendanceController {
   @Get()
   @ApiOperation({ summary: 'Get all attendances with filters' })
   @ApiResponse({ status: 200, description: 'Return all attendances' })
-  findAll(
-    @Query() query: any,
-    @Headers('authorization') authorization: string,
-  ) {
+  findAll(@Query() query: any, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.attendanceService.findAll(query, token);
   }
@@ -89,10 +72,7 @@ export class AttendanceController {
   @ApiOperation({ summary: 'Get attendance by ID' })
   @ApiResponse({ status: 200, description: 'Return attendance' })
   @ApiResponse({ status: 404, description: 'Attendance not found' })
-  findOne(
-    @Param('id') id: string,
-    @Headers('authorization') authorization: string,
-  ) {
+  findOne(@Param('id') id: string, @Headers('authorization') authorization: string) {
     const token = authorization?.replace('Bearer ', '');
     return this.attendanceService.findOne(+id, token);
   }

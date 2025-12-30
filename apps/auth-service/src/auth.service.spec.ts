@@ -64,9 +64,9 @@ describe('AuthService', () => {
     it('should throw UnauthorizedException for invalid credentials', async () => {
       mockUserRepository.findOne.mockResolvedValue(null);
 
-      await expect(
-        service.validateUser('testuser', 'wrongpassword'),
-      ).rejects.toThrow('Invalid credentials');
+      await expect(service.validateUser('testuser', 'wrongpassword')).rejects.toThrow(
+        'Invalid credentials',
+      );
     });
   });
 

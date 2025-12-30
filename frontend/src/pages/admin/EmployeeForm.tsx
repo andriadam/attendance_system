@@ -49,9 +49,7 @@ export const EmployeeForm: React.FC = () => {
     }
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
@@ -119,12 +117,7 @@ export const EmployeeForm: React.FC = () => {
               error={errors.email}
               required
             />
-            <Input
-              label="Phone"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-            />
+            <Input label="Phone" name="phone" value={formData.phone} onChange={handleChange} />
             <Input
               label="Position"
               name="position"
@@ -145,9 +138,7 @@ export const EmployeeForm: React.FC = () => {
               onChange={handleChange}
             />
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Status
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
               <select
                 name="status"
                 value={formData.status}
@@ -165,11 +156,7 @@ export const EmployeeForm: React.FC = () => {
             <Button type="submit" loading={loading}>
               {employeeId ? 'Update' : 'Create'}
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => navigate('/employees')}
-            >
+            <Button type="button" variant="secondary" onClick={() => navigate('/employees')}>
               Cancel
             </Button>
           </div>

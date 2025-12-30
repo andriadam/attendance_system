@@ -8,10 +8,7 @@ import { AxiosError } from 'axios';
 export class AttendanceService {
   private attendanceServiceUrl: string;
 
-  constructor(
-    private httpService: HttpService,
-    private configService: ConfigService,
-  ) {
+  constructor(private httpService: HttpService, private configService: ConfigService) {
     const host = this.configService.get('ATTENDANCE_SERVICE_HOST') || 'localhost';
     const port = this.configService.get('ATTENDANCE_SERVICE_PORT') || 3003;
     this.attendanceServiceUrl = `http://${host}:${port}`;
@@ -20,13 +17,9 @@ export class AttendanceService {
   async checkIn(checkInDto: any, token: string) {
     try {
       const response = await firstValueFrom(
-        this.httpService.post(
-          `${this.attendanceServiceUrl}/attendances/check-in`,
-          checkInDto,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        ),
+        this.httpService.post(`${this.attendanceServiceUrl}/attendances/check-in`, checkInDto, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       );
       return response.data;
     } catch (error) {

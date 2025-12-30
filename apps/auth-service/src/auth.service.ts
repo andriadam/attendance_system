@@ -19,8 +19,9 @@ export class AuthService {
       where: { username, isActive: true },
     });
 
-    if (user && await bcrypt.compare(password, user.password)) {
-      const { password, ...result } = user;
+    if (user && (await bcrypt.compare(password, user.password))) {
+      const result = { ...user };
+      delete result.password;
       return result;
     }
 
@@ -29,13 +30,13 @@ export class AuthService {
 
   async login(loginDto: any) {
     const user = await this.validateUser(loginDto.username, loginDto.password);
-    
-    const payload = { 
-      sub: user.id, 
-      username: user.username, 
-      role: user.role 
+
+    const payload = {
+      sub: user.id,
+      username: user.username,
+      role: user.role,
     };
-    
+
     return {
       access_token: this.jwtService.sign(payload),
       user: {
@@ -56,7 +57,7 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(registerDto.password, 10);
-    
+
     const user = this.userRepository.create({
       username: registerDto.username,
       password: hashedPassword,
@@ -65,12 +66,12 @@ export class AuthService {
 
     const savedUser = await this.userRepository.save(user);
 
-    const payload = { 
-      sub: savedUser.id, 
-      username: savedUser.username, 
-      role: savedUser.role 
+    const payload = {
+      sub: savedUser.id,
+      username: savedUser.username,
+      role: savedUser.role,
     };
-    
+
     return {
       access_token: this.jwtService.sign(payload),
       user: {
@@ -90,7 +91,8 @@ export class AuthService {
       throw new UnauthorizedException('User not found');
     }
 
-    const { password, ...result } = user;
+    const result = { ...user };
+    delete result.password;
     return result;
   }
 }

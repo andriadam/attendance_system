@@ -42,30 +42,12 @@ export const AttendanceMonitoring: React.FC = () => {
     setShowDetailModal(true);
   };
 
-  const formatNotes = (attendance: Attendance) => {
-    const parts: string[] = [];
-
-    if (attendance.checkInNotes) {
-      parts.push(`[Check-in] ${attendance.checkInNotes}`);
-    }
-
-    if (attendance.checkOutNotes) {
-      parts.push(`[Check-out] ${attendance.checkOutNotes}`);
-    }
-
-    if (parts.length === 0 && attendance.notes) {
-      return attendance.notes;
-    }
-
-    return parts.join(' • ') || '-';
-  };
 
   const columns = [
     {
       key: 'employee',
       title: 'Employee',
-      render: (value: any, record: Attendance) =>
-        record.employee?.fullName || '-',
+      render: (_value: any, record: Attendance) => record.employee?.fullName || '-',
     },
     {
       key: 'date',
@@ -87,12 +69,13 @@ export const AttendanceMonitoring: React.FC = () => {
       title: 'Status',
       render: (value: AttendanceStatus) => (
         <span
-          className={`px-2 py-1 text-xs font-semibold rounded ${value === 'present'
-            ? 'bg-green-100 text-green-800'
-            : value === 'late'
+          className={`px-2 py-1 text-xs font-semibold rounded ${
+            value === 'present'
+              ? 'bg-green-100 text-green-800'
+              : value === 'late'
               ? 'bg-yellow-100 text-yellow-800'
               : 'bg-red-100 text-red-800'
-            }`}
+          }`}
         >
           {value.toUpperCase()}
         </span>
@@ -102,11 +85,7 @@ export const AttendanceMonitoring: React.FC = () => {
       key: 'actions',
       title: 'Actions',
       render: (_: any, record: Attendance) => (
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => handleViewDetails(record)}
-        >
+        <Button size="sm" variant="secondary" onClick={() => handleViewDetails(record)}>
           View Details
         </Button>
       ),
@@ -169,9 +148,17 @@ export const AttendanceMonitoring: React.FC = () => {
             <div className="bg-gray-50 p-4 rounded-lg">
               <h3 className="font-semibold text-gray-900 mb-2">Employee Information</h3>
               <div className="space-y-1 text-sm">
-                <p><span className="font-medium">Name:</span> {selectedAttendance.employee?.fullName}</p>
-                <p><span className="font-medium">Code:</span> {selectedAttendance.employee?.employeeCode}</p>
-                <p><span className="font-medium">Department:</span> {selectedAttendance.employee?.department || '-'}</p>
+                <p>
+                  <span className="font-medium">Name:</span> {selectedAttendance.employee?.fullName}
+                </p>
+                <p>
+                  <span className="font-medium">Code:</span>{' '}
+                  {selectedAttendance.employee?.employeeCode}
+                </p>
+                <p>
+                  <span className="font-medium">Department:</span>{' '}
+                  {selectedAttendance.employee?.department || '-'}
+                </p>
               </div>
             </div>
 
@@ -179,20 +166,39 @@ export const AttendanceMonitoring: React.FC = () => {
             <div className="bg-blue-50 p-4 rounded-lg">
               <h3 className="font-semibold text-blue-900 mb-2">Time Information</h3>
               <div className="space-y-1 text-sm">
-                <p><span className="font-medium">Date:</span> {formatDate(selectedAttendance.date)}</p>
-                <p><span className="font-medium">Check In:</span> {formatDateTime(selectedAttendance.checkInTime)}</p>
-                <p><span className="font-medium">Check Out:</span> {selectedAttendance.checkOutTime ? formatDateTime(selectedAttendance.checkOutTime) : 'Not checked out yet'}</p>
+                <p>
+                  <span className="font-medium">Date:</span> {formatDate(selectedAttendance.date)}
+                </p>
+                <p>
+                  <span className="font-medium">Check In:</span>{' '}
+                  {formatDateTime(selectedAttendance.checkInTime)}
+                </p>
+                <p>
+                  <span className="font-medium">Check Out:</span>{' '}
+                  {selectedAttendance.checkOutTime
+                    ? formatDateTime(selectedAttendance.checkOutTime)
+                    : 'Not checked out yet'}
+                </p>
                 {selectedAttendance.checkOutTime && (
-                  <p><span className="font-medium">Duration:</span> {calculateDuration(selectedAttendance.checkInTime, selectedAttendance.checkOutTime)}</p>
+                  <p>
+                    <span className="font-medium">Duration:</span>{' '}
+                    {calculateDuration(
+                      selectedAttendance.checkInTime,
+                      selectedAttendance.checkOutTime,
+                    )}
+                  </p>
                 )}
                 <p>
                   <span className="font-medium">Status:</span>{' '}
-                  <span className={`px-2 py-1 text-xs font-semibold rounded ${selectedAttendance.status === 'present'
-                    ? 'bg-green-100 text-green-800'
-                    : selectedAttendance.status === 'late'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-red-100 text-red-800'
-                    }`}>
+                  <span
+                    className={`px-2 py-1 text-xs font-semibold rounded ${
+                      selectedAttendance.status === 'present'
+                        ? 'bg-green-100 text-green-800'
+                        : selectedAttendance.status === 'late'
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}
+                  >
                     {selectedAttendance.status.toUpperCase()}
                   </span>
                 </p>

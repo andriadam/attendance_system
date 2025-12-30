@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
-import { Input } from '../components/common/Input';
 import { Modal } from '../components/common/Modal';
 import { CameraCapture } from '../components/camera/CameraCapture';
 import { attendanceService } from '../services/attendance.service';
@@ -17,7 +16,7 @@ export const CheckOut: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [employeeId, setEmployeeId] = useState<number | null>(null);
+  const [_employeeId, setEmployeeId] = useState<number | null>(null);
 
   // Photo states
   const [showCamera, setShowCamera] = useState(false);
@@ -151,9 +150,7 @@ export const CheckOut: React.FC = () => {
             <div className="mb-4">
               <span className="text-6xl">📋</span>
             </div>
-            <p className="text-gray-600 mb-4 text-lg">
-              You haven't checked in yet today.
-            </p>
+            <p className="text-gray-600 mb-4 text-lg">You haven't checked in yet today.</p>
             <Button onClick={() => navigate('/check-in')} className="px-8">
               📸 Check In Now
             </Button>
@@ -191,7 +188,10 @@ export const CheckOut: React.FC = () => {
                     <div className="flex justify-between py-2">
                       <span className="font-medium">⏱️ Duration:</span>
                       <span className="font-bold text-green-700">
-                        {calculateDuration(todayAttendance.checkInTime, todayAttendance.checkOutTime)}
+                        {calculateDuration(
+                          todayAttendance.checkInTime,
+                          todayAttendance.checkOutTime,
+                        )}
                       </span>
                     </div>
                   </div>
@@ -227,9 +227,7 @@ export const CheckOut: React.FC = () => {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-blue-700">📅 Date:</span>
-                <span className="font-medium text-blue-900">
-                  {new Date().toLocaleDateString()}
-                </span>
+                <span className="font-medium text-blue-900">{new Date().toLocaleDateString()}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-blue-700">⏰ Check In:</span>
@@ -253,9 +251,7 @@ export const CheckOut: React.FC = () => {
 
           {/* Photo Section */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Check-out Photo
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Check-out Photo</label>
             {photoPreview ? (
               <div>
                 <img
@@ -281,11 +277,7 @@ export const CheckOut: React.FC = () => {
               </div>
             ) : (
               <div>
-                <Button
-                  onClick={() => setShowCamera(true)}
-                  variant="secondary"
-                  className="w-full"
-                >
+                <Button onClick={() => setShowCamera(true)} variant="secondary" className="w-full">
                   📸 Take Check-out Photo
                 </Button>
                 <p className="text-xs text-gray-500 mt-1 text-center">
@@ -297,9 +289,7 @@ export const CheckOut: React.FC = () => {
 
           {/* Notes Input */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Notes (Optional)
-            </label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Notes (Optional)</label>
             <textarea
               placeholder="Add summary of your work or any important notes..."
               value={notes}
@@ -338,9 +328,7 @@ export const CheckOut: React.FC = () => {
           {/* Progress Message */}
           {submitting && uploadProgress && (
             <div className="p-3 bg-yellow-50 rounded-lg">
-              <p className="text-sm text-yellow-800 text-center">
-                {uploadProgress}
-              </p>
+              <p className="text-sm text-yellow-800 text-center">{uploadProgress}</p>
             </div>
           )}
 
@@ -363,10 +351,7 @@ export const CheckOut: React.FC = () => {
         title="Capture Check-out Photo"
         size="lg"
       >
-        <CameraCapture
-          onCapture={handlePhotoCapture}
-          onCancel={() => setShowCamera(false)}
-        />
+        <CameraCapture onCapture={handlePhotoCapture} onCancel={() => setShowCamera(false)} />
       </Modal>
     </Layout>
   );
@@ -394,4 +379,3 @@ function calculateWorkDuration(checkIn: string | Date): string {
 
   return `${hours}h ${minutes}m`;
 }
-

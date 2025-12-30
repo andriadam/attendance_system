@@ -8,10 +8,7 @@ import { AxiosError } from 'axios';
 export class EmployeeService {
   private employeeServiceUrl: string;
 
-  constructor(
-    private httpService: HttpService,
-    private configService: ConfigService,
-  ) {
+  constructor(private httpService: HttpService, private configService: ConfigService) {
     const host = this.configService.get('EMPLOYEE_SERVICE_HOST') || 'localhost';
     const port = this.configService.get('EMPLOYEE_SERVICE_PORT') || 3002;
     this.employeeServiceUrl = `http://${host}:${port}`;
@@ -20,13 +17,9 @@ export class EmployeeService {
   async create(createEmployeeDto: any, token: string) {
     try {
       const response = await firstValueFrom(
-        this.httpService.post(
-          `${this.employeeServiceUrl}/employees`,
-          createEmployeeDto,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        ),
+        this.httpService.post(`${this.employeeServiceUrl}/employees`, createEmployeeDto, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       );
       return response.data;
     } catch (error) {
@@ -64,13 +57,9 @@ export class EmployeeService {
   async update(id: number, updateEmployeeDto: any, token: string) {
     try {
       const response = await firstValueFrom(
-        this.httpService.patch(
-          `${this.employeeServiceUrl}/employees/${id}`,
-          updateEmployeeDto,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        ),
+        this.httpService.patch(`${this.employeeServiceUrl}/employees/${id}`, updateEmployeeDto, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       );
       return response.data;
     } catch (error) {

@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { FileService } from './file.service';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 describe('FileService', () => {
   let service: FileService;
