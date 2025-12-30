@@ -105,6 +105,19 @@ export class EmployeeService {
     }
   }
 
+  async findByUserId(userId: number, token: string) {
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(`${this.employeeServiceUrl}/employees/user/${userId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      );
+      return response.data;
+    } catch (error) {
+      this.handleError(error);
+    }
+  }
+
   private handleError(error: any) {
     if (error instanceof AxiosError && error.response) {
       throw new HttpException(error.response.data, error.response.status);

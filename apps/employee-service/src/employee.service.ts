@@ -9,13 +9,26 @@ import { Employee } from './entities/employee.entity';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { QueryEmployeeDto } from './dto/query-employee.dto';
+import { HttpService } from '@nestjs/axios';
+import { ConfigService } from '@nestjs/config';
+import { User } from './entities/user.entity';
+import { UserRole } from './entities/user.entity';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class EmployeeService {
+  private authServiceUrl: string;
+
   constructor(
     @InjectRepository(Employee)
     private employeeRepository: Repository<Employee>,
-  ) {}
+    private httpService: HttpService,
+    private configService: ConfigService,
+  ) {
+    const host = this.configService.get('AUTH_SERVICE_HOST') || 'localhost';
+    const port = this.configService.get('AUTH_SERVICE_PORT') || 3001;
+    this.authServiceUrl = `http://${host}:${port}`;
+  }
 
   async create(createEmployeeDto: CreateEmployeeDto): Promise<Employee> {
     // Check if employee code already exists
@@ -30,8 +43,60 @@ export class EmployeeService {
       throw new ConflictException('Employee code or email already exists');
     }
 
-    const employee = this.employeeRepository.create(createEmployeeDto);
-    return this.employeeRepository.save(employee);
+    // Create a user account for the employee
+    let username = createEmployeeDto.email.split('@')[0]; // Use email prefix as username
+    const defaultPassword = 'password123'; // Default password that employee should change later
+
+    // Ensure username is unique by appending a number if needed
+    let uniqueUsername = username;
+    let counter = 1;
+    let userExists = true;
+
+    while (userExists) {
+      try {
+        // Try to create user in auth service using internal endpoint
+        const userResponse = await firstValueFrom(
+          this.httpService.post(`${this.authServiceUrl}/auth/internal/create-user`, {
+            username: uniqueUsername,
+            password: defaultPassword,
+            role: UserRole.EMPLOYEE,
+          })
+        );
+
+        const userId = userResponse.data.user.id;
+
+        // If we get here, user was created successfully
+        userExists = false;
+
+        // Create employee with the userId
+        const employeeData = { ...createEmployeeDto, userId };
+        const employee = this.employeeRepository.create(employeeData);
+        const savedEmployee = await this.employeeRepository.save(employee);
+
+        // Return the employee with user relationship
+        return this.findOne(savedEmployee.id);
+      } catch (error) {
+        // Handle different types of errors
+        if (error.response?.status === 409 || error.message.includes('Conflict')) {
+          // If it's a conflict error (username exists), try with a different username
+          uniqueUsername = `${username}${counter}`;
+          counter++;
+        } else if (error.response?.status === 401) {
+          // Unauthorized error - likely auth service configuration issue
+          throw new ConflictException('Failed to create user account for employee: Unauthorized. Check auth service configuration and ensure it is running.');
+        } else if (error.response?.status === 404) {
+          // Endpoint not found
+          throw new ConflictException('Failed to create user account for employee: Auth service endpoint not found. Check if auth service is running and endpoint is correct.');
+        } else if (error.response?.status === 500) {
+          // Internal server error
+          throw new ConflictException('Failed to create user account for employee: Internal server error in auth service.');
+        } else {
+          // If it's a different error, re-throw it with more details
+          const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
+          throw new ConflictException(`Failed to create user account for employee: ${errorMessage}`);
+        }
+      }
+    }
   }
 
   async findAll(query: QueryEmployeeDto) {

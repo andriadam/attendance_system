@@ -36,4 +36,9 @@ export const employeeService = {
     });
     return response.data;
   },
+
+  async getByUserId(userId: number): Promise<Employee> {
+    const response = await api.get<Employee>(`/employees/user/${userId}`);
+    return response.data;
+  },
 };

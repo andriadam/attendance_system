@@ -63,6 +63,7 @@ export class AttendanceController {
     @Headers('authorization') authorization: string,
   ) {
     const token = authorization?.replace('Bearer ', '');
+    // The employeeId parameter here is the actual employee ID (frontend handles user ID to employee ID translation)
     return this.attendanceService.findMyAttendances(+employeeId, query, token);
   }
 

@@ -70,6 +70,16 @@ export class EmployeeController {
     return this.employeeService.update(+id, updateEmployeeDto, token);
   }
 
+  @Get('user/:userId')
+  @ApiOperation({ summary: 'Get employee by user ID' })
+  findByUserId(
+    @Param('userId') userId: string,
+    @Headers('authorization') authorization: string,
+  ) {
+    const token = authorization?.replace('Bearer ', '');
+    return this.employeeService.findByUserId(+userId, token);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete employee' })

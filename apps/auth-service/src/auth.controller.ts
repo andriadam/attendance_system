@@ -7,6 +7,7 @@ import {
   Request,
   HttpCode,
   HttpStatus,
+  Headers,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -32,6 +33,13 @@ export class AuthController {
   @Post('register')
   @Roles(UserRole.HRD_ADMIN)
   async register(@Body() registerDto: RegisterDto) {
+    return this.authService.register(registerDto);
+  }
+
+  // Service-to-service endpoint for creating users
+  @Public()
+  @Post('internal/create-user')
+  async createUserService(@Body() registerDto: RegisterDto) {
     return this.authService.register(registerDto);
   }
 

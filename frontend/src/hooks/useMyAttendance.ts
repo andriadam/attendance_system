@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Attendance, AttendanceQuery } from '../types/attendance.types';
 import { attendanceService } from '../services/attendance.service';
+import { employeeService } from '../services/employee.service';
 import { useAuth } from '../contexts/AuthContext';
 
 export const useMyAttendance = (query?: AttendanceQuery) => {
@@ -15,9 +16,16 @@ export const useMyAttendance = (query?: AttendanceQuery) => {
       if (!user) {
         throw new Error('User not authenticated');
       }
+
       setLoading(true);
       setError(null);
-      const response = await attendanceService.getMyAttendances(user.id, query);
+
+      // First, get the employee ID from the user ID using the dedicated endpoint
+      const employee = await employeeService.getByUserId(user.id);
+      const employeeId = employee.id;
+
+      // Then call the attendance service with the employee ID
+      const response = await attendanceService.getMyAttendances(employeeId, query);
       setAttendances(response.data);
       setMeta(response.meta);
     } catch (err: any) {

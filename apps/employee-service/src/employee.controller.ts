@@ -59,6 +59,14 @@ export class EmployeeController {
     return this.employeeService.update(+id, updateEmployeeDto);
   }
 
+  @Get('user/:userId')
+  @ApiOperation({ summary: 'Get employee by user ID' })
+  @ApiResponse({ status: 200, description: 'Return employee' })
+  @ApiResponse({ status: 404, description: 'Employee not found' })
+  findByUserId(@Param('userId') userId: string) {
+    return this.employeeService.findByUserId(+userId);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete employee' })
