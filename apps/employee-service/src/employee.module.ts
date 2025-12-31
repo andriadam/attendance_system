@@ -6,6 +6,7 @@ import { EmployeeController } from './employee.controller';
 import { EmployeeService } from './employee.service';
 import { Employee } from './entities/employee.entity';
 import { User } from './entities/user.entity';
+import { TypeOrmModuleOptions } from '@nestjs/typeorm/dist/interfaces/typeorm-options.interface';
 import * as path from 'path';
 
 @Module({
@@ -17,23 +18,35 @@ import * as path from 'path';
     HttpModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => {
-        console.log('Employee Service Environment Check:');
-        console.log('DB_HOST:', configService.get('DB_HOST'));
-        console.log('DB_USERNAME:', configService.get('DB_USERNAME'));
+      useFactory: (configService: ConfigService): TypeOrmModuleOptions => {
+        const dbType = configService.get<string>('DB_TYPE') || 'mysql';
+        const dbPort = parseInt(configService.get<string>('DB_PORT') || '3306', 10);
 
-        return {
-          type: 'mysql',
-          host: configService.get('DB_HOST') || '127.0.0.1',
-          port: parseInt(configService.get('DB_PORT') || '3306'),
-          username: configService.get('DB_USERNAME') || 'root',
-          password: configService.get('DB_PASSWORD') || '',
+        // Base configuration
+        const config: any = {
+          type: dbType,
+          host: configService.get<string>('DB_HOST') || 'localhost',
+          port: dbPort,
+          username: configService.get<string>('DB_USERNAME') || 'root',
+          password: configService.get<string>('DB_PASSWORD') || '',
           database:
-            configService.get('DB_NAME') || configService.get('DB_DATABASE') || 'attendance_system',
+            configService.get<string>('DB_NAME') ||
+            configService.get<string>('DB_DATABASE') ||
+            'attendance_system',
           entities: [Employee, User],
-          synchronize: false,
+          synchronize: configService.get<boolean>('DB_SYNCHRONIZE') !== false,
           logging: ['error'],
         };
+
+        // Database-specific configurations
+        if (dbType === 'postgres') {
+          // PostgreSQL-specific options
+          config.ssl = configService.get<boolean>('DB_SSL') === true ? { rejectUnauthorized: false } : false;
+        } else if (dbType === 'mysql') {
+          // MySQL-specific options
+          config.charset = 'utf8mb4';
+        }
+        return config;
       },
       inject: [ConfigService],
     }),
@@ -42,4 +55,4 @@ import * as path from 'path';
   controllers: [EmployeeController],
   providers: [EmployeeService],
 })
-export class EmployeeModule {}
+export class EmployeeModule { }

@@ -8,6 +8,7 @@ import { AuthService } from './auth.service';
 import { User } from './entities/user.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
+import { TypeOrmModuleOptions } from '@nestjs/typeorm/dist/interfaces/typeorm-options.interface';
 import * as path from 'path';
 
 @Module({
@@ -18,27 +19,37 @@ import * as path from 'path';
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => {
+      useFactory: (configService: ConfigService): TypeOrmModuleOptions => {
         // Debug: Log environment variables
-        console.log('Auth Service Environment Check:');
-        console.log('DB_HOST:', configService.get('DB_HOST'));
-        console.log('DB_PORT:', configService.get('DB_PORT'));
-        console.log('DB_USERNAME:', configService.get('DB_USERNAME'));
-        console.log('DB_NAME:', configService.get('DB_NAME'));
-        console.log('JWT_SECRET:', configService.get('JWT_SECRET') ? '***SET***' : 'NOT SET');
+        const dbType = configService.get<string>('DB_TYPE') || 'mysql';
+        const dbPort = parseInt(configService.get<string>('DB_PORT') || '3306', 10);
 
-        return {
-          type: 'mysql',
-          host: configService.get('DB_HOST') || '127.0.0.1',
-          port: parseInt(configService.get('DB_PORT') || '3306'),
-          username: configService.get('DB_USERNAME') || 'root',
-          password: configService.get('DB_PASSWORD') || '', // Empty string for no password
+        // Base configuration
+        const config: any = {
+          type: dbType,
+          host: configService.get<string>('DB_HOST') || 'localhost',
+          port: dbPort,
+          username: configService.get<string>('DB_USERNAME') || 'root',
+          password: configService.get<string>('DB_PASSWORD') || '',
           database:
-            configService.get('DB_NAME') || configService.get('DB_DATABASE') || 'attendance_system',
+            configService.get<string>('DB_NAME') ||
+            configService.get<string>('DB_DATABASE') ||
+            'attendance_system',
           entities: [User],
-          synchronize: false,
+          synchronize: configService.get<boolean>('DB_SYNCHRONIZE') !== false,
           logging: ['error', 'warn'],
         };
+
+        // Database-specific configurations
+        if (dbType === 'postgres') {
+          // PostgreSQL-specific options
+          config.ssl =
+            configService.get<boolean>('DB_SSL') === true ? { rejectUnauthorized: false } : false;
+        } else if (dbType === 'mysql') {
+          // MySQL-specific options
+          config.charset = 'utf8mb4';
+        }
+        return config;
       },
       inject: [ConfigService],
     }),
