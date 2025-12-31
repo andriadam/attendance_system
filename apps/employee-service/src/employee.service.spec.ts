@@ -1,14 +1,20 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { HttpModule, HttpService } from '@nestjs/axios';
+import { ConfigService } from '@nestjs/config';
 import { EmployeeService } from './employee.service';
 import { Employee } from './entities/employee.entity';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { ConflictException, NotFoundException } from '@nestjs/common';
+import { of } from 'rxjs';
+import { UserRole } from './entities/user.entity';
 
 describe('EmployeeService', () => {
   let service: EmployeeService;
   let mockEmployeeRepository: any;
+
+  let mockHttpService: any;
 
   beforeEach(async () => {
     mockEmployeeRepository = {
@@ -26,12 +32,36 @@ describe('EmployeeService', () => {
       })),
     };
 
+    mockHttpService = {
+      post: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
+      imports: [HttpModule],
       providers: [
         EmployeeService,
         {
           provide: getRepositoryToken(Employee),
           useValue: mockEmployeeRepository,
+        },
+        {
+          provide: ConfigService,
+          useValue: {
+            get: jest.fn((key: string) => {
+              switch (key) {
+                case 'AUTH_SERVICE_HOST':
+                  return 'localhost';
+                case 'AUTH_SERVICE_PORT':
+                  return '3001';
+                default:
+                  return null;
+              }
+            }),
+          },
+        },
+        {
+          provide: HttpService,
+          useValue: mockHttpService,
         },
       ],
     }).compile();
@@ -53,17 +83,53 @@ describe('EmployeeService', () => {
 
       const savedEmployee = {
         id: 1,
-        ...createEmployeeDto,
+        userId: 1,
+        user: null, // Will be populated by findOne
+        employeeCode: 'EMP001',
+        fullName: 'John Doe',
+        email: 'john@example.com',
+        phone: undefined,
+        position: undefined,
+        department: undefined,
+        joinDate: undefined,
+        status: 'active' as any, // Use type assertion to avoid enum issue
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
+
+      // Mock the HttpService post method to return a successful response
+      mockHttpService.post.mockReturnValue(of({ data: { user: { id: 1 } } }));
 
       mockEmployeeRepository.findOne.mockResolvedValue(null);
       mockEmployeeRepository.create.mockReturnValue(savedEmployee);
       mockEmployeeRepository.save.mockResolvedValue(savedEmployee);
 
+      // Mock the findOne method to return the saved employee (to avoid the NotFoundException)
+      jest.spyOn(service, 'findOne').mockResolvedValue({
+        ...savedEmployee,
+        user: {
+          id: 1,
+          username: 'johndoe',
+          role: UserRole.EMPLOYEE,
+          password: 'hashed_password',
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        } // Add user object as would be returned by findOne
+      });
+
       const result = await service.create(createEmployeeDto);
 
-      expect(result).toEqual(savedEmployee);
-      expect(mockEmployeeRepository.create).toHaveBeenCalledWith(createEmployeeDto);
+      expect(result).toEqual(expect.objectContaining({
+        id: 1,
+        employeeCode: 'EMP001',
+        fullName: 'John Doe',
+        email: 'john@example.com'
+      }));
+      expect(mockEmployeeRepository.create).toHaveBeenCalledWith({
+        ...createEmployeeDto,
+        userId: 1
+      });
     });
 
     it('should throw ConflictException if employee code or email already exists', async () => {
@@ -75,9 +141,18 @@ describe('EmployeeService', () => {
 
       const existingEmployee = {
         id: 1,
+        userId: 1,
+        user: null,
         employeeCode: 'EMP001',
         fullName: 'Jane Doe',
         email: 'jane@example.com',
+        phone: undefined,
+        position: undefined,
+        department: undefined,
+        joinDate: undefined,
+        status: 'active' as any,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       };
 
       mockEmployeeRepository.findOne.mockResolvedValue(existingEmployee);

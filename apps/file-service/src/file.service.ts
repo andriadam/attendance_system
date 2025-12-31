@@ -97,6 +97,6 @@ export class FileService {
   }
 
   getFileUrl(filename: string): string {
-    return `${this.baseUrl}/files/${filename}`;
+    return `${this.baseUrl}/uploads/${filename}`;
   }
 }
